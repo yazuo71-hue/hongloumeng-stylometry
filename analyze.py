@@ -189,8 +189,15 @@ for t in hlm_ch:
 Mch = np.array([[c.get(w,0)/tot for w in mfw_h] for c,tot in zip(ch_counts,ch_totals)])
 mu, sd = Mch.mean(axis=0), Mch.std(axis=0, ddof=1); sd[sd==0]=1e-12
 Zch = (Mch-mu)/sd
-cA, cB = Zch[:80].mean(axis=0), Zch[80:].mean(axis=0)
-dA = np.abs(Zch-cA).mean(axis=1); dB = np.abs(Zch-cB).mean(axis=1)
+# leave-one-out: каждая глава сравнивается с центрами, построенными БЕЗ неё самой
+n_ch = Zch.shape[0]
+dA = np.zeros(n_ch); dB = np.zeros(n_ch)
+for i in range(n_ch):
+    mA = np.ones(80, bool); mB = np.ones(n_ch-80, bool)
+    if i < 80: mA[i] = False
+    else: mB[i-80] = False
+    dA[i] = np.abs(Zch[i] - Zch[:80][mA].mean(axis=0)).mean()
+    dB[i] = np.abs(Zch[i] - Zch[80:][mB].mean(axis=0)).mean()
 fig, ax = plt.subplots(figsize=(11.5, 5.2))
 x = np.arange(1,121)
 ax.plot(x, dA, color=COLORS["ХЛМ-A (1–80)"], lw=1.8, label="дельта до центра глав 1–80")
@@ -202,7 +209,9 @@ ax.set_title("Расстояние каждой главы до двух сти�
 ax.legend(fontsize=10); ax.set_xlim(1,120)
 plt.tight_layout(); fig.savefig(os.path.join(FIGS,"fig3_rolling.png"), dpi=180); plt.close(fig)
 sign_ok = int((dA[:80]<dB[:80]).sum()), int((dB[80:]<dA[80:]).sum())
+exc = [i+1 for i in range(n_ch) if (dA[i] < dB[i]) != (i < 80)]
 print("chapters nearer:", sign_ok, "| margins:", round(float((dB[:80]-dA[:80]).mean()),4), round(float((dA[80:]-dB[80:]).mean()),4))
+print("chapter exceptions:", exc)
 
 # ---- Устойчивость по MFW ----
 stab = []
@@ -251,7 +260,7 @@ summary = {
  "hlm_ab_attribution": f"{hlm_correct}/24",
  "boundary_ratio": round(float(boundary/np.mean(others)),2),
  "intraA": round(float(intraA),4), "intraB": round(float(intraB),4), "interAB": round(float(interAB),4),
- "chapters_nearer": list(sign_ok),
+ "chapters_nearer": list(sign_ok), "chapters_exceptions": exc,
  "mfw_stability": stab, "markers": markers,
  "block_sizes": {c: int(np.mean([b["total"] for b in blocks if b["code"]==c])) for _,_,c,_ in NOVELS},
 }

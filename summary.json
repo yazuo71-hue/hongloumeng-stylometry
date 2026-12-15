@@ -24,8 +24,15 @@
   "intraB": 0.54,
   "interAB": 0.6418,
   "chapters_nearer": [
-    76,
+    75,
     40
+  ],
+  "chapters_exceptions": [
+    10,
+    11,
+    32,
+    46,
+    67
   ],
   "mfw_stability": [
     {
