@@ -14,8 +14,8 @@ from scipy.spatial.distance import squareform
 from sklearn.manifold import MDS
 from sklearn.metrics import adjusted_rand_score
 
-plt.rcParams["font.family"] = ["DejaVu Sans"]
-plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Noto Sans CJK SC"]
+plt.rcParams["font.family"] = "sans-serif"
+plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "PingFang SC", "Arial Unicode MS", "Noto Sans CJK SC"]
 plt.rcParams["axes.unicode_minus"] = False
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -169,7 +169,10 @@ interAB = D[np.ix_(idxA,idxB)].mean()
 print(f"HLM A/B attribution {hlm_correct}/24; boundary ratio {boundary/np.mean(others):.2f}; intraA {intraA:.4f} intraB {intraB:.4f} inter {interAB:.4f}")
 
 # ---- Фиг.2 MDS ----
-mds = MDS(n_components=2, dissimilarity="precomputed", random_state=42, n_init=4, max_iter=600)
+try:
+    mds = MDS(n_components=2, dissimilarity="precomputed", random_state=42, n_init=4, max_iter=600)
+except TypeError:  # scikit-learn >= 1.10
+    mds = MDS(n_components=2, metric="precomputed", random_state=42, n_init=4, max_iter=600)
 XYm = mds.fit_transform(D)
 fig, ax = plt.subplots(figsize=(9.5, 7.2))
 for g in GROUP_LABELS:
@@ -249,7 +252,7 @@ for ax,(ch,_,_) in zip(axes, markers):
     ax.set_title(f"иероглиф «{ch}» (на 1000 зн.)", fontsize=11, fontproperties=CJK)
     ax.set_xlabel("Блок (5 глав)", fontsize=9)
 fig.suptitle("Высокочастотные служебные иероглифы: перелом на границе 80-й главы", fontsize=12.5)
-plt.tight_layout(rect=(0, 0, 1, 0.94)); fig.savefig(os.path.join(FIGS,"fig4_markers.png"), dpi=180); plt.close(fig)
+plt.tight_layout(); fig.savefig(os.path.join(FIGS,"fig4_markers.png"), dpi=180); plt.close(fig)
 
 summary = {
  "mfw": MFW_N, "blocks_total": N,
