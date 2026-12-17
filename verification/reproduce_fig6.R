@@ -37,3 +37,19 @@ cat("Фрагменты 17-24 (гл. 81-120) в кластере:", paste(cl[17:
 plot(as.dendrogram(hc), horiz = TRUE,
      main = "Кластеризация Ward: 24 фрагмента ХЛМ (блоки по 5 глав)",
      xlab = "Расстояние (Ward, Burrows' Delta, 1000 MFW)")
+
+# --- Цветной вариант (18.12.2026): fig6_ward_colored.png ---
+grp <- setNames(ifelse(seq_len(n) <= 16, "#C62828", "#2E7D32"), rownames(Z))
+paint <- function(node) {
+  if (is.leaf(node)) {
+    attr(node, "nodePar") <- c(attr(node, "nodePar"),
+                               list(lab.col = grp[attr(node, "label")],
+                                    lab.cex = 1.2, lab.font = 2))
+  }
+  node
+}
+den <- dendrapply(as.dendrogram(hc), paint)
+par(mar = c(4, 2, 3, 9))
+plot(den, horiz = TRUE,
+     main = "Кластеризация Ward (ward.D2): 24 фрагмента ХЛМ",
+     xlab = "Расстояние (Delta Берроуза, 1000 MFW)")
