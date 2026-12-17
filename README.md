@@ -107,6 +107,8 @@ summary.json    — все числовые результаты
   Vol. 6(4). 1450012.
 - Du K. Testing Delta on Chinese Texts // Digital Humanities 2016: Conference
   Abstracts. Kraków, 2016. P. 781–783.
+- Du K. Authorship of Dream of the Red Chamber: A Topic Modeling Approach //
+  Digital Humanities 2017: Conference Abstracts. Montréal, 2017.
 - Tu H.-C., Hsiang J. A Text-Mining Approach to the Authorship Attribution
   Problem of Dream of the Red Chamber // Digital Humanities 2013: Conference
   Abstracts. Lincoln, 2013. P. 441–443.
